@@ -15,17 +15,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Build project
+      - name: Package GAMA project
         run: |
-          # Replace with your actual build and packaging commands
-          mkdir -p dist
-          echo "build output" > dist/app.txt
-          zip -r release-build.zip dist/
+          # Zip the tracked project files under a top-level folder so the
+          # archive can be imported into GAMA (File > Import > Existing project).
+          git archive --format=zip \
+            --prefix=pest_hunting_game/ \
+            -o "pest_hunting_game-${GITHUB_REF_NAME}.zip" \
+            HEAD .project .settings README.md images includes models results
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-build.zip
+          files: pest_hunting_game-${{ github.ref_name }}.zip
           prerelease: true # Set to false for a full production release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
